@@ -26,10 +26,18 @@ export const findAddress = async (service) => {
   throw new Error('nothing found');
 };
 
+export const findWorking = async (service) => {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const target = await findAddress(service);
+    if ((await fetch(target, { method: 'HEAD', headers })).ok) return target;
+  }
+  throw new Error('nothing works');
+};
+
 const find = (service, time) =>
   (service.find ? findAddress(service) : address(service, time));
 
-const run = async (service, time) => {
+const once = async (service, time) => {
   try {
     const target = await find(service, time);
     const started = Date.now();
@@ -42,6 +50,15 @@ const run = async (service, time) => {
   } catch (error) {
     return error.name === 'TimeoutError' ? 'timeout' : 'no connection';
   }
+};
+
+const run = async (service, time) => {
+  const tries = service.find ? 3 : 1;
+  let result = await once(service, time);
+  for (let attempt = 1; attempt < tries && result === 'status 404'; attempt++) {
+    result = await once(service, time);
+  }
+  return result;
 };
 
 export const runParts = async (service, time) => {

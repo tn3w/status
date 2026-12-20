@@ -38,6 +38,16 @@ test('a found address is checked without the cache trick', async (context) => {
   assert.deepEqual(fetched, ['https://example.org/cover.avif']);
 });
 
+test('a found address without content is replaced by another one', async (context) => {
+  const answers = [404, 404, 200];
+  context.mock.method(globalThis, 'fetch', async () =>
+    new Response('', { status: answers.shift() }));
+  let found = 0;
+  const service = { find: async () => `https://example.org/${found++}.avif` };
+  assert.equal(typeof await runParts(service, 1), 'number');
+  assert.equal(found, 3);
+});
+
 test('failed checks count for uptime but not for response times', () => {
   const rows = [{ ip: 10 }, { ip: 30 }, { ip: 'timeout' }, { ip: 20 }];
   assert.deepEqual(summariseChecks(rows), { ip: [3, 4, 20, 30, 30] });

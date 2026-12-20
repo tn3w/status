@@ -1,4 +1,4 @@
-import { findAddress } from './checks.js';
+import { findWorking } from './checks.js';
 import { services } from './services.js';
 
 const api = 'https://api.globalping.io/v1/measurements';
@@ -7,7 +7,7 @@ const targets = services.filter(({ world }) => world);
 
 const start = async (service, token) => {
   const { id, url, world } = service;
-  const target = service.find ? await findAddress(service) : new URL(world, url);
+  const target = service.find ? await findWorking(service) : new URL(world, url);
   const { hostname, pathname, search } = target;
   const query = search ? { query: search.slice(1) } : {};
   const response = await fetch(api, {
