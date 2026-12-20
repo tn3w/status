@@ -22,7 +22,8 @@ const toolsFor = (site) => [
     name: 'get_history',
     description: `Past uptime, response times and traffic of ${site}. Keys are Unix seconds. `
       + 'day and hour: [good checks, all checks, median, 95th, 99th percentile in ms] by service. '
-      + 'world: [answered, all tests, median, 95th percentile in ms] by service and country',
+      + 'world: [answered, all tests, median, 95th percentile in ms, without DNS] '
+      + 'by service and country',
     inputSchema: {
       type: 'object',
       properties: {

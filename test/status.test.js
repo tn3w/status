@@ -29,11 +29,28 @@ test('runs are summarised by service and country', () => {
   assert.deepEqual(summariseWorld(runs), { ip: { DE: [2, 2, 50, 90], US: [0, 1, null, null] } });
 });
 
+const resolvedAddress = '192.0.2.1';
+const noLookup = {
+  probe: { country: 'IN' }, result: { status: 'failed', resolvedAddress: null },
+};
+
+test('slow or failed name lookups of the tester do not count', () => {
+  const slow = { probe: { country: 'GB' }, result: {
+    status: 'finished', statusCode: 200, resolvedAddress, timings: { total: 5199, dns: 5133 } } };
+  const timeout = { probe: { country: 'US' }, result: { status: 'failed', resolvedAddress } };
+  assert.deepEqual(toRun([slow, timeout, noLookup]), { GB: 66, US: null });
+});
+
+test('a name that nobody can look up is a failure', () => {
+  assert.deepEqual(toRun([noLookup]), { IN: null });
+});
+
 test('a run keeps only the country and the time', () => {
   const results = [
-    { probe: { country: 'DE', city: 'Berlin' },
-      result: { status: 'finished', statusCode: 200, timings: { total: 50 } } },
-    { probe: { country: 'US' }, result: { status: 'finished', statusCode: 503, timings: {} } },
+    { probe: { country: 'DE', city: 'Berlin' }, result: {
+      status: 'finished', statusCode: 200, resolvedAddress, timings: { total: 50, dns: 0 } } },
+    { probe: { country: 'US' },
+      result: { status: 'finished', statusCode: 503, resolvedAddress, timings: {} } },
     { probe: { country: 'JP' }, result: { status: 'in-progress' } },
   ];
   assert.deepEqual(toRun(results), { DE: 50, US: null });

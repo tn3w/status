@@ -26,10 +26,14 @@ const start = async ({ id, url, world }, token) => {
 export const startProbes = async (token) =>
   Object.fromEntries(await Promise.all(targets.map((target) => start(target, token))));
 
-export const toRun = (results) => Object.fromEntries(results
-  .filter(({ result }) => result.status !== 'in-progress')
-  .map(({ probe, result }) =>
-    [probe.country, result.statusCode === 200 ? result.timings.total : null]));
+const withoutLookup = ({ total, dns }) => total - (dns ?? 0);
+
+export const toRun = (results) => {
+  const finished = results.filter(({ result }) => result.status !== 'in-progress');
+  const reached = finished.filter(({ result }) => result.resolvedAddress);
+  return Object.fromEntries((reached.length ? reached : finished).map(({ probe, result }) =>
+    [probe.country, result.statusCode === 200 ? withoutLookup(result.timings) : null]));
+};
 
 const collect = async ([id, measurement]) => {
   const response = await fetch(`${api}/${measurement}`);

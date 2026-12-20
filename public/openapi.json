@@ -937,7 +937,7 @@
               "number",
               "null"
             ],
-            "description": "Milliseconds until the whole answer arrived, null if it failed"
+            "description": "Milliseconds until the whole answer arrived, without the name lookup, null if it failed. A country is missing if its tester could not look up the name"
           }
         }
       },
