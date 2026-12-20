@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { incidentChanges } from '../src/checks.js';
+import { incidentChanges, runParts } from '../src/checks.js';
 import { toRun } from '../src/globalping.js';
 import worker, { parseRange } from '../src/index.js';
 import { answerMcp } from '../src/mcp.js';
@@ -16,6 +16,14 @@ test('an incident needs two failures to start and two successes to end', () => {
   assert.deepEqual(incidentChanges({ ip: 'timeout' }, { ip: 'timeout' }, open).started, []);
   assert.deepEqual(incidentChanges({ ip: 30 }, { ip: 'timeout' }, open).ended, []);
   assert.deepEqual(incidentChanges({ ip: 0 }, { ip: 0 }, open).ended, ['ip']);
+});
+
+test('a service with several parts fails if one of them fails', async (context) => {
+  context.mock.method(globalThis, 'fetch', async (url) =>
+    new Response('', { status: url.pathname === '/broken' ? 503 : 200 }));
+  const part = (path) => ({ url: `https://example.org${path}` });
+  assert.equal(await runParts({ parts: [part('/'), part('/broken')] }, 1), 'status 503');
+  assert.equal(typeof await runParts({ parts: [part('/'), part('/other')] }, 1), 'number');
 });
 
 test('failed checks count for uptime but not for response times', () => {
@@ -87,8 +95,8 @@ test('every service has its own id', () => {
 });
 
 test('each site only gets its own services and data', () => {
-  assert.deepEqual(splitResults({ ip: 1, search: 2 }),
-    { 'tn3w.dev': { ip: 1 }, 'shlf.bid': { search: 2 } });
+  assert.deepEqual(splitResults({ ip: 1, api: 2 }),
+    { 'tn3w.dev': { ip: 1 }, 'shlf.bid': { api: 2 } });
   assert.deepEqual(splitReport({ sent: 9, data: { rdns: 1, crawl: 2 } }), {
     'tn3w.dev': { sent: 9, data: { rdns: 1 } }, 'shlf.bid': { sent: 9, data: { crawl: 2 } },
   });

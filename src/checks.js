@@ -23,7 +23,8 @@ const run = async (service, time) => {
   try {
     const response = await fetch(address(service, time), {
       method: service.contains ? 'GET' : 'HEAD',
-      headers, redirect: 'manual', signal: AbortSignal.timeout(10_000),
+      headers, cache: service.cache, redirect: 'manual',
+      signal: AbortSignal.timeout(10_000),
     });
     const problem = await verdict(response, service);
     return problem ?? Date.now() - started;
@@ -32,8 +33,14 @@ const run = async (service, time) => {
   }
 };
 
+export const runParts = async (service, time) => {
+  const parts = service.parts ?? [service];
+  const results = await Promise.all(parts.map((part) => run(part, time)));
+  return results.find(failed) ?? Math.max(...results);
+};
+
 export const runChecks = async (time) => {
-  const results = await Promise.all(services.map((service) => run(service, time)));
+  const results = await Promise.all(services.map((service) => runParts(service, time)));
   return Object.fromEntries(services.map(({ id }, index) => [id, results[index]]));
 };
 

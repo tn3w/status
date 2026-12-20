@@ -28,17 +28,20 @@ export const services = [
     url: 'https://shlf.bid/', contains: 'Shelf', cached: true, world: '/',
   },
   {
-    id: 'app', site: 'shlf.bid', name: 'App page',
+    id: 'install', site: 'shlf.bid', name: 'Install',
     url: 'https://app.shlf.bid/', contains: 'Android', cached: true,
   },
   {
-    id: 'search', site: 'shlf.bid', name: 'Search',
-    url: 'https://shlf.bid/api/v1/search?q=dune', contains: 'Frank Herbert',
+    id: 'api', site: 'shlf.bid', name: 'API', url: 'https://shlf.bid/api',
+    parts: [
+      { url: 'https://shlf.bid/api/v1/search?q=dune', contains: 'Frank Herbert' },
+      { url: 'https://shlf.bid/api/v1/works/893414', contains: 'Dune' },
+    ],
     browser: 'https://shlf.bid/api/v1/random',
   },
   {
-    id: 'books', site: 'shlf.bid', name: 'Books',
-    url: 'https://shlf.bid/api/v1/works/893414', contains: 'Dune',
+    id: 'covers', site: 'shlf.bid', name: 'Covers',
+    url: 'https://shlf.bid/book/893414/en/160.avif', cached: true, cache: 'no-store',
   },
   {
     id: 'downloads', site: 'shlf.bid', name: 'Downloads',
