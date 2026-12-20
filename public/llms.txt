@@ -1,0 +1,14 @@
+# Status of {{site}}
+
+> Uptime, response times and traffic of {{site}}.
+
+Every answer is JSON and covers only {{site}}. Times are Unix seconds in UTC. No key, no login.
+
+- [Is something down?](https://{{host}}/api/status): state, uptime and incidents of every service
+- [Checks](https://{{host}}/api/minute/1d): every check, a number is milliseconds, a text the error
+- [Uptime per day](https://{{host}}/api/day/90d): `[good, all, median ms, 95 %, 99 %]` per service
+- [Tests from 8 countries](https://{{host}}/api/world/1d): DNS, TCP, TLS and answer times
+- [Traffic](https://{{host}}/api/traffic-day/30d): requests, cache, status codes, countries
+- [All requests](https://{{host}}/openapi.json): OpenAPI 3.1
+
+Instead of `1d` every address also takes a date like `2026-12-31` or `latest`.

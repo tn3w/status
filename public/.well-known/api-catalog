@@ -1,0 +1,1 @@
+{"linkset":[{"anchor":"https://{{host}}/api/","service-desc":[{"href":"https://{{host}}/openapi.json","type":"application/json"}],"service-doc":[{"href":"https://{{host}}/docs","type":"text/html"},{"href":"https://{{host}}/llms.txt","type":"text/plain"}]}]}

@@ -1,0 +1,1036 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Status API",
+    "version": "1.0.0",
+    "summary": "Uptime, response times and traffic of {{site}}",
+    "description": "Open numbers without a key. Every answer covers only {{site}}. Times are Unix seconds in UTC.",
+    "license": {
+      "name": "CC0 1.0",
+      "identifier": "CC0-1.0"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://{{host}}"
+    }
+  ],
+  "paths": {
+    "/api/status": {
+      "get": {
+        "operationId": "status",
+        "summary": "State now",
+        "description": "State, uptime and incidents of every service.",
+        "responses": {
+          "200": {
+            "description": "State",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Status"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/minute/{range}": {
+      "get": {
+        "operationId": "minute",
+        "summary": "Every check",
+        "description": "One check per service and minute. Kept for 30 days, older days by date.",
+        "parameters": [
+          {
+            "name": "range",
+            "in": "path",
+            "required": true,
+            "example": "1d",
+            "description": "A day in UTC like `2026-12-31`, or the last days from `1d` to `1d`",
+            "schema": {
+              "type": "string",
+              "pattern": "^(\\d{4}-\\d\\d-\\d\\d|\\d{1,4}d)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Every check",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Every check. The key is the time, Unix seconds",
+                  "additionalProperties": {
+                    "$ref": "#/components/schemas/Minute"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The range is wrong",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such address",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/minute/latest": {
+      "get": {
+        "operationId": "minuteLatest",
+        "summary": "Every check, newest",
+        "responses": {
+          "200": {
+            "description": "The newest entry, null if there is none",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "time",
+                        "data"
+                      ],
+                      "properties": {
+                        "time": {
+                          "type": "integer",
+                          "description": "Time of the entry, Unix seconds"
+                        },
+                        "data": {
+                          "$ref": "#/components/schemas/Minute"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/hour/{range}": {
+      "get": {
+        "operationId": "hour",
+        "summary": "Checks per hour",
+        "description": "Uptime and response times per hour. Kept forever.",
+        "parameters": [
+          {
+            "name": "range",
+            "in": "path",
+            "required": true,
+            "example": "1d",
+            "description": "A day in UTC like `2026-12-31`, or the last days from `1d` to `90d`",
+            "schema": {
+              "type": "string",
+              "pattern": "^(\\d{4}-\\d\\d-\\d\\d|\\d{1,4}d)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Checks per hour",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Checks per hour. The key is the time, Unix seconds",
+                  "additionalProperties": {
+                    "$ref": "#/components/schemas/Summary"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The range is wrong",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such address",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/hour/latest": {
+      "get": {
+        "operationId": "hourLatest",
+        "summary": "Checks per hour, newest",
+        "responses": {
+          "200": {
+            "description": "The newest entry, null if there is none",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "time",
+                        "data"
+                      ],
+                      "properties": {
+                        "time": {
+                          "type": "integer",
+                          "description": "Time of the entry, Unix seconds"
+                        },
+                        "data": {
+                          "$ref": "#/components/schemas/Summary"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/day/{range}": {
+      "get": {
+        "operationId": "day",
+        "summary": "Checks per day",
+        "description": "Uptime and response times per day (UTC). Kept forever. Before 2026-12-20 the numbers come from the traffic at Cloudflare: good minutes and all minutes with requests, without response times. A minute is good if less than half of its requests got a server error (5xx).",
+        "parameters": [
+          {
+            "name": "range",
+            "in": "path",
+            "required": true,
+            "example": "1d",
+            "description": "A day in UTC like `2026-12-31`, or the last days from `1d` to `3650d`",
+            "schema": {
+              "type": "string",
+              "pattern": "^(\\d{4}-\\d\\d-\\d\\d|\\d{1,4}d)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Checks per day",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Checks per day. The key is the time, Unix seconds",
+                  "additionalProperties": {
+                    "$ref": "#/components/schemas/Summary"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The range is wrong",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such address",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/day/latest": {
+      "get": {
+        "operationId": "dayLatest",
+        "summary": "Checks per day, newest",
+        "responses": {
+          "200": {
+            "description": "The newest entry, null if there is none",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "time",
+                        "data"
+                      ],
+                      "properties": {
+                        "time": {
+                          "type": "integer",
+                          "description": "Time of the entry, Unix seconds"
+                        },
+                        "data": {
+                          "$ref": "#/components/schemas/Summary"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/world/{range}": {
+      "get": {
+        "operationId": "world",
+        "summary": "Tests from around the world per hour",
+        "description": "Medians per service and country.",
+        "parameters": [
+          {
+            "name": "range",
+            "in": "path",
+            "required": true,
+            "example": "1d",
+            "description": "A day in UTC like `2026-12-31`, or the last days from `1d` to `7d`",
+            "schema": {
+              "type": "string",
+              "pattern": "^(\\d{4}-\\d\\d-\\d\\d|\\d{1,4}d)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tests from around the world per hour",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Tests from around the world per hour. The key is the time, Unix seconds",
+                  "additionalProperties": {
+                    "$ref": "#/components/schemas/World"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The range is wrong",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such address",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/world/latest": {
+      "get": {
+        "operationId": "worldLatest",
+        "summary": "Tests from around the world per hour, newest",
+        "responses": {
+          "200": {
+            "description": "The newest entry, null if there is none",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "time",
+                        "data"
+                      ],
+                      "properties": {
+                        "time": {
+                          "type": "integer",
+                          "description": "Time of the entry, Unix seconds"
+                        },
+                        "data": {
+                          "$ref": "#/components/schemas/World"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/traffic-hour/{range}": {
+      "get": {
+        "operationId": "trafficHour",
+        "summary": "Traffic per hour",
+        "description": "Finished hours from Cloudflare. Groups may not add up exactly, because of sampling.",
+        "parameters": [
+          {
+            "name": "range",
+            "in": "path",
+            "required": true,
+            "example": "1d",
+            "description": "A day in UTC like `2026-12-31`, or the last days from `1d` to `30d`",
+            "schema": {
+              "type": "string",
+              "pattern": "^(\\d{4}-\\d\\d-\\d\\d|\\d{1,4}d)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Traffic per hour",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Traffic per hour. The key is the time, Unix seconds",
+                  "additionalProperties": {
+                    "$ref": "#/components/schemas/Traffic"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The range is wrong",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such address",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/traffic-hour/latest": {
+      "get": {
+        "operationId": "trafficHourLatest",
+        "summary": "Traffic per hour, newest",
+        "responses": {
+          "200": {
+            "description": "The newest entry, null if there is none",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "time",
+                        "data"
+                      ],
+                      "properties": {
+                        "time": {
+                          "type": "integer",
+                          "description": "Time of the entry, Unix seconds"
+                        },
+                        "data": {
+                          "$ref": "#/components/schemas/Traffic"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/traffic-day/{range}": {
+      "get": {
+        "operationId": "trafficDay",
+        "summary": "Traffic per day",
+        "description": "Finished days in UTC from Cloudflare.",
+        "parameters": [
+          {
+            "name": "range",
+            "in": "path",
+            "required": true,
+            "example": "1d",
+            "description": "A day in UTC like `2026-12-31`, or the last days from `1d` to `365d`",
+            "schema": {
+              "type": "string",
+              "pattern": "^(\\d{4}-\\d\\d-\\d\\d|\\d{1,4}d)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Traffic per day",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Traffic per day. The key is the time, Unix seconds",
+                  "additionalProperties": {
+                    "$ref": "#/components/schemas/Traffic"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The range is wrong",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such address",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/traffic-day/latest": {
+      "get": {
+        "operationId": "trafficDayLatest",
+        "summary": "Traffic per day, newest",
+        "responses": {
+          "200": {
+            "description": "The newest entry, null if there is none",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "time",
+                        "data"
+                      ],
+                      "properties": {
+                        "time": {
+                          "type": "integer",
+                          "description": "Time of the entry, Unix seconds"
+                        },
+                        "data": {
+                          "$ref": "#/components/schemas/Traffic"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Status": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "site",
+          "checked",
+          "services",
+          "data",
+          "incidents"
+        ],
+        "properties": {
+          "site": {
+            "type": "string",
+            "description": "Site"
+          },
+          "checked": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Time of the newest check, Unix seconds"
+          },
+          "services": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Service"
+            }
+          },
+          "data": {
+            "type": "object",
+            "description": "Age of the data of the site",
+            "additionalProperties": {
+              "type": "integer",
+              "description": "Last change, Unix seconds"
+            }
+          },
+          "incidents": {
+            "type": "array",
+            "description": "The newest 200",
+            "items": {
+              "$ref": "#/components/schemas/Incident"
+            }
+          }
+        }
+      },
+      "Service": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "url",
+          "browser",
+          "state",
+          "problem",
+          "response_ms",
+          "uptime_24h",
+          "uptime_90d"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Service",
+            "examples": [
+              "ip"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "description": "Name"
+          },
+          "url": {
+            "type": "string",
+            "description": "Address",
+            "format": "uri"
+          },
+          "browser": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Address for tests from a browser",
+            "format": "uri"
+          },
+          "state": {
+            "type": "string",
+            "description": "`unsure`: only the newest check failed. `down`: two in a row. `unknown`: no check yet",
+            "enum": [
+              "up",
+              "unsure",
+              "down",
+              "unknown"
+            ]
+          },
+          "problem": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Error of the newest check"
+          },
+          "response_ms": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Newest response time, milliseconds",
+            "minimum": 0
+          },
+          "uptime_24h": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Good checks of the last 24 hours, percent"
+          },
+          "uptime_90d": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Good checks of the last 90 days, percent"
+          }
+        }
+      },
+      "Incident": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "service",
+          "start",
+          "end",
+          "cause"
+        ],
+        "properties": {
+          "service": {
+            "type": "string",
+            "description": "Service",
+            "examples": [
+              "ip"
+            ]
+          },
+          "start": {
+            "type": "integer",
+            "description": "First failed check, Unix seconds"
+          },
+          "end": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "First good check, null while it lasts, Unix seconds"
+          },
+          "cause": {
+            "type": "string",
+            "description": "Cause"
+          }
+        }
+      },
+      "Minute": {
+        "type": "object",
+        "description": "Result by service",
+        "additionalProperties": {
+          "description": "Milliseconds until the whole answer arrived, or the error as text",
+          "oneOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "string",
+              "examples": [
+                "timeout",
+                "status 503"
+              ]
+            }
+          ]
+        }
+      },
+      "Summary": {
+        "type": "object",
+        "description": "Numbers by service",
+        "additionalProperties": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 5,
+          "description": "`[good checks, all checks, median, 95th, 99th percentile]`, times in milliseconds",
+          "prefixItems": [
+            {
+              "type": "integer",
+              "description": "Good checks"
+            },
+            {
+              "type": "integer",
+              "description": "All checks"
+            },
+            {
+              "type": [
+                "number",
+                "null"
+              ],
+              "description": "Median, milliseconds",
+              "minimum": 0
+            },
+            {
+              "type": [
+                "number",
+                "null"
+              ],
+              "description": "95th percentile, milliseconds",
+              "minimum": 0
+            },
+            {
+              "type": [
+                "number",
+                "null"
+              ],
+              "description": "99th percentile, milliseconds",
+              "minimum": 0
+            }
+          ]
+        }
+      },
+      "World": {
+        "type": "object",
+        "description": "Countries by service",
+        "additionalProperties": {
+          "type": "object",
+          "description": "Numbers by country code",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "ok",
+              "total",
+              "dns",
+              "tcp",
+              "tls",
+              "firstByte",
+              "download",
+              "p50",
+              "p95"
+            ],
+            "properties": {
+              "ok": {
+                "type": "integer",
+                "description": "Answered tests"
+              },
+              "total": {
+                "type": "integer",
+                "description": "All tests"
+              },
+              "dns": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "DNS, milliseconds",
+                "minimum": 0
+              },
+              "tcp": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "TCP, milliseconds",
+                "minimum": 0
+              },
+              "tls": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "TLS, milliseconds",
+                "minimum": 0
+              },
+              "firstByte": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "First byte, milliseconds",
+                "minimum": 0
+              },
+              "download": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Download, milliseconds",
+                "minimum": 0
+              },
+              "p50": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Median of the total time, milliseconds",
+                "minimum": 0
+              },
+              "p95": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "95th percentile of the total time, milliseconds",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      },
+      "Traffic": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "requests"
+        ],
+        "properties": {
+          "requests": {
+            "type": "integer",
+            "description": "Requests"
+          },
+          "bytes": {
+            "type": "integer",
+            "description": "Bytes sent to visitors"
+          },
+          "sample_interval": {
+            "type": "number",
+            "description": "1 means counted exactly, 10 means estimated from every 10th request"
+          },
+          "origin_ms": {
+            "type": "array",
+            "items": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "minItems": 3,
+            "maxItems": 3,
+            "description": "Milliseconds the server needed: median, 95th, 99th percentile"
+          },
+          "status": {
+            "type": "object",
+            "description": "By HTTP status",
+            "additionalProperties": {
+              "type": "integer",
+              "description": "Requests",
+              "minimum": 0
+            }
+          },
+          "cache": {
+            "type": "object",
+            "description": "By cache status",
+            "additionalProperties": {
+              "type": "integer",
+              "description": "Requests",
+              "minimum": 0
+            }
+          },
+          "country": {
+            "type": "object",
+            "description": "By country code",
+            "additionalProperties": {
+              "type": "integer",
+              "description": "Requests",
+              "minimum": 0
+            }
+          },
+          "protocol": {
+            "type": "object",
+            "description": "By HTTP version",
+            "additionalProperties": {
+              "type": "integer",
+              "description": "Requests",
+              "minimum": 0
+            }
+          },
+          "browser": {
+            "type": "object",
+            "description": "By program",
+            "additionalProperties": {
+              "type": "integer",
+              "description": "Requests",
+              "minimum": 0
+            }
+          },
+          "bot": {
+            "type": "object",
+            "description": "By kind of known crawler",
+            "additionalProperties": {
+              "type": "integer",
+              "description": "Requests",
+              "minimum": 0
+            }
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "error",
+          "message"
+        ],
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "Code",
+            "enum": [
+              "bad_range",
+              "unknown_path",
+              "not_found",
+              "method_not_allowed"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "description": "What to do"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+:root {
+  color-scheme: dark;
+  --paper: #111416; --raised: #1b2023; --ink: #e8eced; --muted: #98a3a9; --line: #363f44;
+  --good: #2fca8f; --unsure: #ffb02e; --bad: #ff6444; --unknown: #6c777d;
+  --one: #5f7df5; --two: #c98500; --three: #b06be6; --four: #e0457f;
+}
+
+body, .filters { background-image: url("s/grain-dark.png"); }

@@ -1,0 +1,26 @@
+{
+  "name": "status",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["global_fetch_strictly_public"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "status.tn3w.dev", "custom_domain": true },
+    { "pattern": "status.shlf.bid", "custom_domain": true }
+  ],
+  "triggers": { "crons": ["* * * * *"] },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "status", "database_id": "8de53b23-8eab-4642-b9e3-70af1e4dd06d" }
+  ],
+  "assets": {
+    "directory": "public",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": [
+      "/", "/docs", "/api/*", "/robots.txt", "/sitemap.xml", "/llms.txt", "/openapi.json",
+      "/.well-known/*"
+    ]
+  },
+  "observability": { "enabled": true }
+}

@@ -1,0 +1,42 @@
+import { services } from './services.js';
+
+const api = 'https://api.globalping.io/v1/measurements';
+const countries = ['DE', 'GB', 'US', 'BR', 'ZA', 'IN', 'JP', 'AU'];
+const targets = services.filter(({ world }) => world);
+
+const start = async ({ id, url, world }, token) => {
+  const { pathname, search } = new URL(world, url);
+  const query = search ? { query: search.slice(1) } : {};
+  const response = await fetch(api, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      type: 'http', target: new URL(url).hostname,
+      locations: countries.map((country) => ({ country, tags: ['eyeball-network'] })),
+      measurementOptions: {
+        protocol: 'HTTP2',
+        request: { method: 'GET', path: pathname, ...query },
+      },
+    }),
+  });
+  if (!response.ok) throw new Error(`Globalping: ${await response.text()}`);
+  return [id, (await response.json()).id];
+};
+
+export const startProbes = async (token) =>
+  Object.fromEntries(await Promise.all(targets.map((target) => start(target, token))));
+
+export const toProbe = ({ probe, result }) => ({
+  country: probe.country,
+  timings: result.statusCode === 200 ? result.timings : null,
+});
+
+const collect = async ([id, measurement]) => {
+  const response = await fetch(`${api}/${measurement}`);
+  if (!response.ok) throw new Error(`Globalping answered ${response.status}`);
+  const { results } = await response.json();
+  return [id, results.filter(({ result }) => result.status !== 'in-progress').map(toProbe)];
+};
+
+export const collectProbes = async (measurements) =>
+  Object.fromEntries(await Promise.all(Object.entries(measurements).map(collect)));
