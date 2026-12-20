@@ -23,7 +23,8 @@ test('a service with several parts fails if one of them fails', async (context) 
     new Response('', { status: url.pathname === '/broken' ? 503 : 200 }));
   const part = (path) => ({ url: `https://example.org${path}` });
   assert.equal(await runParts({ parts: [part('/'), part('/broken')] }, 1), 'status 503');
-  assert.equal(typeof await runParts({ parts: [part('/'), part('/other')] }, 1), 'number');
+  const time = await runParts({ parts: [part('/'), part('/other')] }, 1);
+  assert.equal(typeof time, 'number');
 });
 
 test('failed checks count for uptime but not for response times', () => {
