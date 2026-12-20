@@ -28,6 +28,10 @@ export const services = [
     url: 'https://shlf.bid/', contains: 'Shelf', cached: true, world: '/',
   },
   {
+    id: 'app', site: 'shlf.bid', name: 'App page',
+    url: 'https://app.shlf.bid/', contains: 'Android', cached: true,
+  },
+  {
     id: 'search', site: 'shlf.bid', name: 'Search',
     url: 'https://shlf.bid/api/v1/search?q=dune', contains: 'Frank Herbert',
     browser: 'https://shlf.bid/api/v1/random',
