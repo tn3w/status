@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { incidentChanges } from '../src/checks.js';
 import { toRun } from '../src/globalping.js';
-import { parseRange } from '../src/index.js';
+import worker, { parseRange } from '../src/index.js';
 import { answerMcp } from '../src/mcp.js';
 import { services, splitReport, splitResults } from '../src/services.js';
 import { percentile, summariseChecks, summariseWorld } from '../src/statistics.js';
@@ -74,6 +74,12 @@ test('ranges are limited', () => {
   assert.equal(parseRange('hour', '2026-99-99', 0), null);
   assert.equal(parseRange('hour', '2026-02-31', 0), null);
   assert.deepEqual(parseRange('hour', '1970-01-02', 0), [day, 2 * day]);
+});
+
+test('a host name with a trailing dot is redirected to the same page', async () => {
+  const answer = await worker.fetch(new Request('https://status.shlf.bid./docs?a=1'));
+  assert.equal(answer.status, 308);
+  assert.equal(answer.headers.get('Location'), 'https://status.shlf.bid/docs?a=1');
 });
 
 test('every service has its own id', () => {

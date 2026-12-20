@@ -119,9 +119,18 @@ const answerAsset = async (request, env) => {
   return new Response(text.replace('{{skill_digest}}', digest), { headers });
 };
 
+const withoutTrailingDot = (address) => {
+  const url = new URL(address);
+  url.hostname = url.hostname.replace(/\.$/, '');
+  return url.href;
+};
+
 export default {
   async fetch(request, env, context) {
     const { hostname, pathname } = new URL(request.url);
+    if (hostname.endsWith('.')) {
+      return Response.redirect(withoutTrailingDot(request.url), 308);
+    }
     if (pathname === '/api/heartbeat' && request.method === 'POST') {
       return receiveHeartbeat(request, env);
     }
