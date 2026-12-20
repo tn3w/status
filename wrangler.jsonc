@@ -9,7 +9,7 @@
     { "pattern": "status.tn3w.dev", "custom_domain": true },
     { "pattern": "status.shlf.bid", "custom_domain": true }
   ],
-  "triggers": { "crons": ["* * * * *"] },
+  "triggers": { "crons": ["* * * * *", "*/1 * * * *"] },
   "d1_databases": [
     { "binding": "DB", "database_name": "status", "database_id": "8de53b23-8eab-4642-b9e3-70af1e4dd06d" }
   ],

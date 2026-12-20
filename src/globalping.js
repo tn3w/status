@@ -15,7 +15,7 @@ const start = async ({ id, url, world }, token) => {
       locations: countries.map((country) => ({ country, tags: ['eyeball-network'] })),
       measurementOptions: {
         protocol: 'HTTP2',
-        request: { method: 'GET', path: pathname, ...query },
+        request: { method: 'HEAD', path: pathname, ...query },
       },
     }),
   });

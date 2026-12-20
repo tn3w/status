@@ -35,7 +35,7 @@ const updateIncidents = async (db, site, time, current) => {
   }
 };
 
-const checkEverything = async ({ DB }, time) => {
+export const checkEverything = async ({ DB }, time) => {
   const results = splitResults(await runChecks(time));
   await save(DB, 'minute', time, results);
   await forSites((site) => updateIncidents(DB, site, time, results[site]));
@@ -88,11 +88,10 @@ const everyHour = {
     { minute: 30, server: 1, probe: 365, pending: 1 }),
 };
 
-export const runSchedule = async (env, time) => {
+export const runJobs = async (env, time) => {
   const minute = Math.floor(time / 60) % 60;
-  const jobs = [checkEverything, everyFiveMinutes[minute % 5], everyHour[minute]];
-  const results = await Promise.allSettled(
-    jobs.filter(Boolean).map(async (job) => job(env, time)));
+  const jobs = [everyFiveMinutes[minute % 5], everyHour[minute]].filter(Boolean);
+  const results = await Promise.allSettled(jobs.map(async (job) => job(env, time)));
 
   for (const { reason } of results) if (reason) console.error(reason);
 };

@@ -1,4 +1,4 @@
-import { runSchedule } from './schedule.js';
+import { checkEverything, runJobs } from './schedule.js';
 import { sites, splitReport } from './services.js';
 import { buildStatus } from './status.js';
 import { latest, rangeAsJson, save } from './store.js';
@@ -113,8 +113,8 @@ export default {
     return cached(request, context, () => answerApi(pathname.slice(5), siteOf(hostname), env.DB));
   },
 
-  scheduled({ scheduledTime }, env, context) {
+  scheduled({ cron, scheduledTime }, env) {
     const time = Math.floor(scheduledTime / 60_000) * 60;
-    context.waitUntil(runSchedule(env, time));
+    return cron === '* * * * *' ? checkEverything(env, time) : runJobs(env, time);
   },
 };
