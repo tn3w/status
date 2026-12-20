@@ -29,7 +29,7 @@ export const services = [
   },
   {
     id: 'install', site: 'shlf.bid', name: 'Install',
-    url: 'https://app.shlf.bid/', contains: 'Android', cached: true,
+    url: 'https://app.shlf.bid/', contains: 'Android', cached: true, world: '/',
   },
   {
     id: 'api', site: 'shlf.bid', name: 'API', url: 'https://shlf.bid/api',
