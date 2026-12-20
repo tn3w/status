@@ -12,5 +12,8 @@
   ! Content-Security-Policy
   Content-Security-Policy: default-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.36.0/; style-src 'unsafe-inline' https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.36.0/; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
 
+/.well-known/api-catalog
+  Content-Type: application/linkset+json
+
 /s/*
   Cache-Control: public, max-age=31536000, immutable

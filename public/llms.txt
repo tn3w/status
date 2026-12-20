@@ -1,14 +1,18 @@
 # Status of {{site}}
 
-> Uptime, response times and traffic of {{site}}.
+> Uptime, response times and traffic of {{site}}. Free JSON API and MCP server, no key.
 
-Every answer is JSON and covers only {{site}}. Times are Unix seconds in UTC. No key, no login.
+`GET https://{{host}}/api/status` says whether something is down.
 
-- [Is something down?](https://{{host}}/api/status): state, uptime and incidents of every service
-- [Checks](https://{{host}}/api/minute/1d): every check, a number is milliseconds, a text the error
-- [Uptime per day](https://{{host}}/api/day/90d): `[good, all, median ms, 95 %, 99 %]` per service
-- [Tests from 8 countries](https://{{host}}/api/world/1d): answered and all tests, median, 95 %
-- [Traffic](https://{{host}}/api/traffic-day/30d): requests, cache, status codes, countries
-- [All requests](https://{{host}}/openapi.json): OpenAPI 3.1
+## API
 
-Instead of `1d` every address also takes a date like `2026-12-31` or `latest`.
+- [OpenAPI](https://{{host}}/openapi.json): every request and the full schema of the answers
+- [Documentation](https://{{host}}/docs): the same for people
+- [MCP server](https://{{host}}/mcp): streamable HTTP, no login, tools `get_status` and `get_history`
+- [Instructions for agents](https://{{host}}/.well-known/agent-skills/status-check/SKILL.md): which request
+  answers which question, and how to read the answer
+
+## Optional
+
+- [Data of every day](https://github.com/tn3w/status/tree/data/{{site}})
+- [Source code](https://github.com/tn3w/status)

@@ -1,0 +1,10 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
+  "name": "{{server_name}}",
+  "version": "1.0.0",
+  "title": "Status of {{site}}",
+  "description": "Uptime, response times, incidents and traffic of {{site}}",
+  "websiteUrl": "https://{{host}}/",
+  "repository": { "url": "https://github.com/tn3w/status", "source": "github" },
+  "remotes": [{ "type": "streamable-http", "url": "https://{{host}}/mcp" }]
+}

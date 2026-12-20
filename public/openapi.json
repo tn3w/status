@@ -4,7 +4,7 @@
     "title": "Status API",
     "version": "1.0.0",
     "summary": "Uptime, response times and traffic of {{site}}",
-    "description": "Open numbers without a key. Every answer covers only {{site}}. Times are Unix seconds in UTC.",
+    "description": "Open numbers without a key. Every answer covers only {{site}}. Times are Unix seconds in UTC.\n\n**For agents:** MCP server at `https://{{host}}/mcp`, instructions at [llms.txt](https://{{host}}/llms.txt).",
     "license": {
       "name": "CC0 1.0",
       "identifier": "CC0-1.0"

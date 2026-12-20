@@ -1,3 +1,4 @@
+import { answerMcp } from './mcp.js';
 import { checkEverything, runJobs } from './schedule.js';
 import { sites, splitReport } from './services.js';
 import { buildStatus } from './status.js';
@@ -87,17 +88,35 @@ const receiveHeartbeat = async (request, env) => {
 const siteOf = (hostname) =>
   sites.find((site) => hostname === `status.${site}`) ?? sites[0];
 
+const skill = '/.well-known/agent-skills/status-check/SKILL.md';
+
+const fill = (text, hostname) => {
+  const site = siteOf(hostname);
+  return text.replaceAll('{{host}}', hostname).replaceAll('{{site}}', site)
+    .replaceAll('{{server_name}}', `${site.split('.').reverse().join('.')}/status`);
+};
+
+const sha256 = async (text) => {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return new Uint8Array(digest).toHex();
+};
+
+const skillDigest = async (url, env) => {
+  const asset = await env.ASSETS.fetch(new URL(skill, url));
+  return sha256(fill(await asset.text(), new URL(url).hostname));
+};
+
 const answerAsset = async (request, env) => {
   const asset = await env.ASSETS.fetch(request);
   if (!asset.ok) return asset;
 
-  const { hostname } = new URL(request.url);
-  const text = (await asset.text())
-    .replaceAll('{{host}}', hostname)
-    .replaceAll('{{site}}', siteOf(hostname));
+  const text = fill(await asset.text(), new URL(request.url).hostname);
   const headers = new Headers(asset.headers);
   headers.delete('ETag');
-  return new Response(text, { headers });
+  if (!text.includes('{{skill_digest}}')) return new Response(text, { headers });
+
+  const digest = await skillDigest(request.url, env);
+  return new Response(text.replace('{{skill_digest}}', digest), { headers });
 };
 
 export default {
@@ -105,6 +124,10 @@ export default {
     const { hostname, pathname } = new URL(request.url);
     if (pathname === '/api/heartbeat' && request.method === 'POST') {
       return receiveHeartbeat(request, env);
+    }
+    if (pathname === '/mcp') {
+      const site = siteOf(hostname);
+      return answerMcp(request, site, (path) => answerApi(path, site, env.DB));
     }
     if (!['GET', 'HEAD'].includes(request.method)) {
       return problem(405, 'method_not_allowed', 'Use GET');

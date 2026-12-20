@@ -8,6 +8,7 @@ for site in tn3w.dev shlf.bid; do
     copy=_site/$site
     mkdir -p "$copy/api/page"
     cp -r public/. "$copy"
+    rm -r "$copy/.well-known"
     grep -rlF '{{' "$copy" | xargs sed -i "s/{{host}}/status.$site/g; s/{{site}}/$site/g"
     for path in status page/24h page/30d; do
         fetch "https://status.$site/api/$path" -o "$copy/api/$path"

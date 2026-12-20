@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { incidentChanges } from '../src/checks.js';
 import { toRun } from '../src/globalping.js';
 import { parseRange } from '../src/index.js';
+import { answerMcp } from '../src/mcp.js';
 import { services, splitReport, splitResults } from '../src/services.js';
 import { percentile, summariseChecks, summariseWorld } from '../src/statistics.js';
 import { foldSmall } from '../src/traffic.js';
@@ -68,4 +69,28 @@ test('each site only gets its own services and data', () => {
   assert.deepEqual(splitReport({ sent: 9, data: { rdns: 1, crawl: 2 } }), {
     'tn3w.dev': { sent: 9, data: { rdns: 1 } }, 'shlf.bid': { sent: 9, data: { crawl: 2 } },
   });
+});
+
+test('the MCP server lists its tools and asks the API', async () => {
+  const asked = [];
+  const askApi = async (path) => {
+    asked.push(path);
+    return path === 'day/9x' ? new Response('bad', { status: 400 }) : new Response('{}');
+  };
+  const post = async (message) => {
+    const body = JSON.stringify({ jsonrpc: '2.0', ...message });
+    const request = new Request('https://status.shlf.bid/mcp', { method: 'POST', body });
+    return answerMcp(request, 'shlf.bid', askApi);
+  };
+  const call = async (name, input) => (await post(
+    { id: 1, method: 'tools/call', params: { name, arguments: input } })).json();
+
+  const { result } = await (await post({ id: 0, method: 'initialize', params: {} })).json();
+  assert.equal(result.serverInfo.name, 'status.shlf.bid');
+  assert.equal((await post({ method: 'notifications/initialized' })).status, 202);
+  assert.equal((await (await post({ id: 1, method: 'tools/list' })).json()).result.tools.length, 2);
+  assert.equal((await call('get_status')).result.isError, false);
+  assert.equal((await call('get_history', { kind: 'day', range: '9x' })).result.isError, true);
+  assert.equal((await call('get_history', { kind: 'server', range: '1d' })).error.code, -32602);
+  assert.deepEqual(asked, ['status', 'day/9x']);
 });

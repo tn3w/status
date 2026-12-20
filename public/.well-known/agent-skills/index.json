@@ -1,0 +1,12 @@
+{
+  "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
+  "skills": [
+    {
+      "name": "status-check",
+      "type": "skill-md",
+      "description": "Check whether {{site}} or one of its services is down or slow, look up past outages, uptime, response times and traffic. Use when a request to {{site}} fails or somebody asks about its reliability.",
+      "url": "/.well-known/agent-skills/status-check/SKILL.md",
+      "digest": "sha256:{{skill_digest}}"
+    }
+  ]
+}
