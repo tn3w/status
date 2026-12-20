@@ -324,7 +324,7 @@
       "get": {
         "operationId": "probe",
         "summary": "Every test from around the world",
-        "description": "One test per service and country every 5 minutes. Kept for one year, older days by date.",
+        "description": "One test per service and country every 10 minutes. Kept for one year, older days by date.",
         "parameters": [
           {
             "name": "range",

@@ -18,14 +18,16 @@ const verdict = async (response, { contains, challenge }) => {
   return null;
 };
 
-const find = async (service, time) => {
-  if (!service.find) return address(service, time);
+export const findAddress = async (service) => {
   for (let attempt = 0; attempt < 3; attempt++) {
     const found = await service.find();
-    if (found) return found;
+    if (found) return new URL(found);
   }
   throw new Error('nothing found');
 };
+
+const find = (service, time) =>
+  (service.find ? findAddress(service) : address(service, time));
 
 const run = async (service, time) => {
   try {

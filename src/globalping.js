@@ -1,17 +1,20 @@
+import { findAddress } from './checks.js';
 import { services } from './services.js';
 
 const api = 'https://api.globalping.io/v1/measurements';
 const countries = ['DE', 'GB', 'US', 'BR', 'ZA', 'IN', 'JP', 'AU'];
 const targets = services.filter(({ world }) => world);
 
-const start = async ({ id, url, world }, token) => {
-  const { pathname, search } = new URL(world, url);
+const start = async (service, token) => {
+  const { id, url, world } = service;
+  const target = service.find ? await findAddress(service) : new URL(world, url);
+  const { hostname, pathname, search } = target;
   const query = search ? { query: search.slice(1) } : {};
   const response = await fetch(api, {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      type: 'http', target: new URL(url).hostname,
+      type: 'http', target: hostname,
       locations: countries.map((country) => ({ country, tags: ['eyeball-network'] })),
       measurementOptions: {
         protocol: 'HTTP2',

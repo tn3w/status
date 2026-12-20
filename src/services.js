@@ -33,6 +33,7 @@ export const services = [
   },
   {
     id: 'api', site: 'shlf.bid', name: 'API', url: 'https://shlf.bid/api',
+    world: '/api/v1/search?q=dune',
     parts: [
       { url: 'https://shlf.bid/api/v1/search?q=dune', contains: 'Frank Herbert' },
       { url: 'https://shlf.bid/api/v1/works/893414', contains: 'Dune' },
@@ -41,6 +42,7 @@ export const services = [
   },
   {
     id: 'covers', site: 'shlf.bid', name: 'Covers', url: 'https://shlf.bid/random',
+    world: true,
     find: async () => {
       const book = await (await fetch('https://shlf.bid/api/v1/random')).json();
       return book.cover && `https://shlf.bid/book/${book.id}/${book.language}/160.avif`;

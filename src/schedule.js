@@ -72,8 +72,10 @@ const buildMonthPage = (db, now) => forSites((site) => savePage(db, site, '30d',
 ]));
 
 const everyFiveMinutes = [
-  async ({ DB, GLOBALPING_TOKEN }, time) =>
-    save(DB, 'pending', time, { all: await startProbes(GLOBALPING_TOKEN) }),
+  async ({ DB, GLOBALPING_TOKEN }, time) => {
+    if (time % 600 >= 60) return;
+    await save(DB, 'pending', time, { all: await startProbes(GLOBALPING_TOKEN) });
+  },
   ({ DB }, time) => finishProbes(DB, time),
   ({ DB }, time) => summarise(DB, 'day', startOf(time - 600, day), day),
   ({ DB }, time) => summarise(DB, 'hour', startOf(time - 300, hour), hour),

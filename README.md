@@ -4,7 +4,7 @@ The status pages [status.tn3w.dev](https://status.tn3w.dev/) and
 [status.shlf.bid](https://status.shlf.bid/), one Cloudflare Worker with a D1 database.
 
 - Every minute it sends a real request to each service and reads the answer.
-- Every 5 minutes [Globalping](https://globalping.io/) opens the sites from 8 countries.
+- Every 10 minutes [Globalping](https://globalping.io/) opens the sites from 8 countries.
 - Traffic totals come from Cloudflare's analytics. Countries and programs with
   fewer than 10 requests are “other”, and the running hour is not published.
 
