@@ -8,7 +8,7 @@ day=$(date -u -d yesterday +%F)
 for site in tn3w.dev shlf.bid; do
     folder=$site/$day
     mkdir -p "$folder"
-    for kind in minute hour day world traffic-hour traffic-day; do
+    for kind in minute hour day probe world traffic-hour traffic-day; do
         curl --fail --silent --show-error --retry 3 --max-time 60 \
             "https://status.$site/api/$kind/$day" -o "$folder/$kind.json"
     done

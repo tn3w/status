@@ -5,7 +5,7 @@ import { latest, rangeAsJson, save } from './store.js';
 
 const day = 86400;
 const longest = {
-  minute: 1, world: 7, hour: 90, day: 3650,
+  minute: 1, probe: 7, world: 90, hour: 90, day: 3650,
   'traffic-hour': 30, 'traffic-day': 365,
 };
 const now = () => Math.floor(Date.now() / 1000);

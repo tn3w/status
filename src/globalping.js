@@ -26,16 +26,15 @@ const start = async ({ id, url, world }, token) => {
 export const startProbes = async (token) =>
   Object.fromEntries(await Promise.all(targets.map((target) => start(target, token))));
 
-export const toProbe = ({ probe, result }) => ({
-  country: probe.country,
-  timings: result.statusCode === 200 ? result.timings : null,
-});
+export const toRun = (results) => Object.fromEntries(results
+  .filter(({ result }) => result.status !== 'in-progress')
+  .map(({ probe, result }) =>
+    [probe.country, result.statusCode === 200 ? result.timings.total : null]));
 
 const collect = async ([id, measurement]) => {
   const response = await fetch(`${api}/${measurement}`);
   if (!response.ok) throw new Error(`Globalping answered ${response.status}`);
-  const { results } = await response.json();
-  return [id, results.filter(({ result }) => result.status !== 'in-progress').map(toProbe)];
+  return [id, toRun((await response.json()).results)];
 };
 
 export const collectProbes = async (measurements) =>

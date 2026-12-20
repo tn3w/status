@@ -63,11 +63,12 @@ const updateTraffic = async (env, kind, start, length) =>
 
 const buildDayPage = (db, now) => forSites((site) => savePage(db, site, '24h', now, [
   ['minute', 'minute', day],
-  ['world', 'world', day], ['traffic', 'traffic-hour', day], ['day', 'day', 90 * day],
+  ['world', 'probe', day], ['traffic', 'traffic-hour', day], ['day', 'day', 90 * day],
 ]));
 
 const buildMonthPage = (db, now) => forSites((site) => savePage(db, site, '30d', now, [
-  ['hour', 'hour', 30 * day], ['traffic', 'traffic-day', 30 * day],
+  ['hour', 'hour', 30 * day], ['world', 'world', 30 * day],
+  ['traffic', 'traffic-day', 30 * day],
 ]));
 
 const everyFiveMinutes = [
@@ -84,7 +85,7 @@ const everyHour = {
   17: (env, time) => updateTraffic(env, 'traffic-day', startOf(time - day, day), day),
   28: ({ DB }, time) => buildMonthPage(DB, time),
   41: ({ DB }, time) => removeOld(DB, [...sites, 'all'], time,
-    { minute: 30, server: 1, probe: 1, pending: 1 }),
+    { minute: 30, server: 1, probe: 365, pending: 1 }),
 };
 
 export const runSchedule = async (env, time) => {

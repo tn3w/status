@@ -47,7 +47,7 @@ h1 {
 section { padding-top: 44px; }
 h2 { margin: 0 0 14px; font-size: 27px; line-height: 1.1; letter-spacing: -0.02em; }
 h3 {
-  margin: 0; padding-bottom: 7px; border-bottom: 1.5px solid var(--ink);
+  display: flex; justify-content: space-between; align-items: baseline; margin: 0; padding-bottom: 7px; border-bottom: 1.5px solid var(--ink);
   font-size: 20px; line-height: 1.2;
 }
 .content { display: grid; gap: 30px; min-width: 0; }
@@ -107,6 +107,7 @@ small { color: var(--muted); font-size: 14px; }
   display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
   gap: 36px 48px;
 }
+.lists.four { grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr)); gap: 28px 32px; }
 .lists.two { grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); }
 .shares li {
   position: relative; display: flex; gap: 12px; padding: 8px 0 9px;
@@ -154,9 +155,6 @@ td { border-bottom: 1px solid var(--line); }
 th, td { padding: 9px 18px 9px 0; }
 :is(th, td):last-child { padding-right: 0; }
 .right { text-align: right; white-space: nowrap; }
-.wide { width: 46%; min-width: 180px; }
-.stack { display: flex; gap: 2px; height: 20px; mask: url("s/stipple.png"); }
-.stack i { min-width: 1px; background: var(--color); }
 details { margin-top: 8px; }
 summary { color: var(--muted); font-size: 15px; cursor: pointer; }
 details .scroll { max-height: 320px; overflow: auto; }

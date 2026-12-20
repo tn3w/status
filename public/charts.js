@@ -1,9 +1,8 @@
 import { element, hideTooltip, shape, showTooltip, table } from './dom.js';
 
-const height = 210;
 const margin = { left: 58, right: 12, top: 10, bottom: 26 };
 
-const niceTop = (highest) => {
+export const niceTop = (highest) => {
   const power = 10 ** Math.floor(Math.log10(highest || 1));
   return [1, 2, 3, 4, 6, 8, 10].map((step) => step * power).find((top) => top >= highest);
 };
@@ -40,47 +39,50 @@ const grid = (top, width, y, format) => [0, 0.5, 1].flatMap((share) => {
   ];
 });
 
-const timeLabels = (times, x, label) => {
+const timeLabels = (times, x, label, width, height) => {
   const last = times.length - 1;
-  const spots = [...new Set([0, 0.25, 0.5, 0.75, 1].map((share) => Math.round(last * share)))];
+  const shares = width < 400 ? [0, 1] : [0, 0.25, 0.5, 0.75, 1];
+  const spots = [...new Set(shares.map((share) => Math.round(last * share)))];
   return spots.map((index) => {
     const anchor = { 0: 'start', [last]: 'end' }[index] ?? 'middle';
     return shape('text', { x: x(index), y: height - 4, 'text-anchor': anchor }, label(times[index]));
   });
 };
 
-const overPlot = (className, vars, ...children) => {
+const overPlot = (className, vars, height, ...children) => {
   const node = element('div', { className: `grain ${className}`, vars }, ...children);
   node.style.inset = `${margin.top}px ${margin.right}px auto ${margin.left}px`;
   node.style.height = `${height - margin.top - margin.bottom}px`;
   return node;
 };
 
-const columns = (values, top) => overPlot('columns', {}, ...values.map((value) => {
+const columns = (values, top, height) => overPlot('columns', {}, height, ...values.map((value) => {
   const column = element('i');
   column.style.height = `${((value || 0) / top) * 100}%`;
   return column;
 }));
 
-const area = ({ values, color }, top) => {
-  const node = overPlot('area', { '--color': color });
+const area = ({ values, color }, top, height) => {
+  const node = overPlot('area', { '--color': color }, height);
   const points = values.map((value, index) =>
-    `${((index + 0.5) / values.length) * 100}% ${100 - ((value || 0) / top) * 100}%`);
+    `${((index + 0.5) / values.length) * 100}% ${100 - Math.min(1, (value || 0) / top) * 100}%`);
   const [first, last] = [0.5, values.length - 0.5].map((spot) => (spot / values.length) * 100);
   node.style.clipPath = `polygon(${first}% 100%, ${points.join(', ')}, ${last}% 100%)`;
   return node;
 };
 
-const draw = (node, { times, series, format, label, kind, failures = [] }) => {
-  const width = Math.max(260, node.clientWidth);
+const draw = (node, options) => {
+  const { times, series, format, label, kind, failures = [], height = 210 } = options;
+  const width = Math.max(200, node.clientWidth);
   const slot = (width - margin.left - margin.right) / times.length;
   const x = (index) => margin.left + slot * (index + 0.5);
-  const top = niceTop(highestOf(series));
+  const top = options.top ?? niceTop(highestOf(series));
   const bottom = height - margin.bottom;
-  const y = (value) => bottom - (value / top) * (bottom - margin.top);
+  const y = (value) => bottom - Math.min(1, value / top) * (bottom - margin.top);
 
   const grains = kind === 'columns'
-    ? [columns(series[0].values, top)] : series.map((line) => area(line, top)).reverse();
+    ? [columns(series[0].values, top, height)]
+    : series.map((line) => area(line, top, height)).reverse();
   const marks = kind === 'columns' ? [] : series.flatMap(({ values, color }) => {
     const path = shape('path', { class: 'curve', d: linePath(values, x, y) });
     path.style.setProperty('--color', color);
@@ -93,7 +95,7 @@ const draw = (node, { times, series, format, label, kind, failures = [] }) => {
 
   const drawing = shape('svg', { height, viewBox: `0 0 ${width} ${height}`, role: 'img' },
     ...grid(top, width, y, format), ...marks, ...failed,
-    ...timeLabels(times, x, label), cursor);
+    ...timeLabels(times, x, label, width, height), cursor);
 
   drawing.addEventListener('pointermove', (event) => {
     const offset = event.clientX - drawing.getBoundingClientRect().left - margin.left;
@@ -116,7 +118,7 @@ const observer = new ResizeObserver((entries) => {
   for (const { target } of entries) target.redraw();
 });
 
-const asTable = ({ times, series, format, label }) => {
+export const asTable = ({ times, series, format, label }) => {
   const details = element('details', {}, element('summary', {}, 'Show as table'));
   details.addEventListener('toggle', () => {
     if (details.children.length > 1) return;
@@ -136,7 +138,8 @@ export const chart = (options) => {
   node.redraw = () => draw(node, options);
   observer.observe(node);
   const key = options.series.length > 1 ? [legend(options.series)] : [];
-  return element('div', {}, ...key, node, asTable(options));
+  const numbers = options.table === false ? [] : [asTable(options)];
+  return element('div', {}, ...key, node, ...numbers);
 };
 
 export const sparkline = (values) => {

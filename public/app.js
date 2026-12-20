@@ -1,10 +1,10 @@
-import { chart, legend, sparkline } from './charts.js';
+import { asTable, chart, niceTop, sparkline } from './charts.js';
 import { testConnection } from './connection.js';
 import { element, find, table, withTooltip } from './dom.js';
 import {
   bytes, clock, compact, country, dayName, duration, moment, ms, number, percent, uptime,
 } from './format.js';
-import { addUp, bucketChecks, entriesByTime, middle, sum } from './numbers.js';
+import { addUp, at, bucketChecks, entriesByTime, middle, sum } from './numbers.js';
 
 const { site } = document.documentElement.dataset;
 const pages = {};
@@ -107,52 +107,37 @@ const showResponse = () => {
   }));
 };
 
-const phases = [
-  ['Find the address (DNS)', 'var(--one)', ({ dns }) => dns],
-  ['Connect (TCP)', 'var(--two)', ({ tcp }) => tcp],
-  ['Encrypt (TLS)', 'var(--three)', ({ tls }) => tls],
-  ['Answer', 'var(--four)', ({ firstByte, download }) => firstByte + download],
-];
+const worldResults = (id) => entriesByTime(pages[range].world)
+  .filter(([, run]) => run[id])
+  .map(([time, run]) => [time, range === '24h' ? run[id] : addMedians(run[id])]);
 
-const worldRows = (id) => {
-  const hours = entriesByTime(pages['24h'].world).map(([, hour]) => hour[id]).filter(Boolean);
-  const codes = [...new Set(hours.flatMap(Object.keys))];
-  return codes.map((code) => {
-    const measured = hours.map((hour) => hour[code]).filter(Boolean);
-    const answered = measured.filter(({ ok }) => ok);
-    const times = phases.map(([, , pick]) => middle(answered.map(pick)) ?? 0);
-    return {
-      code, times, all: sum(times), median: middle(answered.map(({ p50 }) => p50)),
-      slow: middle(answered.map(({ p95 }) => p95)),
-      ok: sum(measured.map(({ ok }) => ok)), total: sum(measured.map(({ total }) => total)),
-    };
-  }).sort((a, b) => (a.median ?? Infinity) - (b.median ?? Infinity));
-};
-
-const stack = ({ times, all }, longest) => {
-  const text = phases.map(([name], index) => `${name}: ${ms(times[index])}`).join('\n');
-  const bar = element('div', { className: 'stack' }, ...phases.map(([, color], index) => {
-    const part = element('i', { vars: { '--color': color } });
-    part.style.flex = `0 1 ${(times[index] / longest) * 100}%`;
-    return part;
-  }));
-  return all ? withTooltip(bar, text) : '';
-};
+const addMedians = (countries) =>
+  Object.fromEntries(Object.entries(countries).map(([code, [, , median]]) => [code, median]));
 
 const showWorld = () => {
-  const rows = worldRows(find('#world-service').value);
-  find('#world-service').hidden = !rows.length;
-  if (!rows.length) {
+  const runs = worldResults(find('#world-service').value);
+  find('#world-service').hidden = !runs.length;
+  if (!runs.length) {
     find('#world').textContent = 'No data yet';
     return;
   }
-  const longest = Math.max(1, ...rows.map(({ all }) => all));
+  const times = runs.map(([time]) => time);
+  const codes = [...new Set(runs.flatMap(([, run]) => Object.keys(run)))];
+  const lines = codes.map((code) => {
+    const values = runs.map(([, run]) => run[code]);
+    return { code, name: country(code), color: 'var(--one)', values, median: middle(values) };
+  }).sort((a, b) => a.median - b.median);
+  const top = niceTop(at(lines.flatMap(({ values }) => values), 0.97));
+  const options = { times, top, label: range === '24h' ? clock : moment, format: ms };
+
   find('#world').replaceChildren(
-    legend(phases.map(([name, color]) => ({ name, color }))),
-    table([['Country'], ['Where the time goes', 'wide'], ['Median', 'right'],
-      ['Slowest 5 %', 'right'], ['Answered', 'right']],
-    rows.map((row) => [country(row.code), stack(row, longest), ms(row.median), ms(row.slow),
-      `${row.ok} of ${row.total}`])));
+    element('div', { className: 'lists four' }, ...lines.map((line) => element('div', {},
+      element('h3', {}, line.name, element('small', {}, ms(line.median))),
+      chart({
+        ...options, series: [line], height: 130, table: false,
+        failures: line.values.map((value) => (value === null ? 1 : 0)),
+      })))),
+    asTable({ ...options, series: lines }));
 };
 
 const tile = (value, text) =>

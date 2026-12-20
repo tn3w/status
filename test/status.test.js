@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { incidentChanges } from '../src/checks.js';
-import { toProbe } from '../src/globalping.js';
+import { toRun } from '../src/globalping.js';
 import { parseRange } from '../src/index.js';
 import { services, splitReport, splitResults } from '../src/services.js';
 import { percentile, summariseChecks, summariseWorld } from '../src/statistics.js';
@@ -23,23 +23,19 @@ test('failed checks count for uptime but not for response times', () => {
   assert.equal(percentile([], 0.5), null);
 });
 
-test('probes are grouped by service and country', () => {
-  const timings = { total: 50, dns: 10, tcp: 5, tls: 5, firstByte: 25, download: 5 };
-  const runs = [
-    { ip: [{ country: 'DE', timings }, { country: 'US', timings: null }] },
-    { ip: [{ country: 'DE', timings: { ...timings, total: 90 } }] },
-  ];
-  const { ip } = summariseWorld(runs);
-  assert.deepEqual([ip.DE.ok, ip.DE.total, ip.DE.p50, ip.DE.p95], [2, 2, 50, 90]);
-  assert.deepEqual([ip.US.ok, ip.US.total, ip.US.p50], [0, 1, null]);
+test('runs are summarised by service and country', () => {
+  const runs = [{ ip: { DE: 50, US: null } }, { ip: { DE: 90 } }];
+  assert.deepEqual(summariseWorld(runs), { ip: { DE: [2, 2, 50, 90], US: [0, 1, null, null] } });
 });
 
-test('a probe keeps only its country and times', () => {
-  const probe = toProbe({
-    probe: { country: 'DE', city: 'Berlin', network: 'Example', latitude: 1 },
-    result: { statusCode: 503, rawBody: 'x', resolvedAddress: '192.0.2.1', timings: {} },
-  });
-  assert.deepEqual(probe, { country: 'DE', timings: null });
+test('a run keeps only the country and the time', () => {
+  const results = [
+    { probe: { country: 'DE', city: 'Berlin' },
+      result: { status: 'finished', statusCode: 200, timings: { total: 50 } } },
+    { probe: { country: 'US' }, result: { status: 'finished', statusCode: 503, timings: {} } },
+    { probe: { country: 'JP' }, result: { status: 'in-progress' } },
+  ];
+  assert.deepEqual(toRun(results), { DE: 50, US: null });
 });
 
 test('small groups are folded into other, status codes are not', () => {

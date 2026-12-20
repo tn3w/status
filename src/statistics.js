@@ -21,19 +21,10 @@ export const summariseChecks = (rows) => mapValues(group(rows), (results) => {
   return [times.length, results.length, ...[0.5, 0.95, 0.99].map((p) => percentile(times, p))];
 });
 
-const summariseProbes = (results) => {
-  const answers = results.filter(({ timings }) => timings);
-  const column = (name) => answers.map(({ timings }) => timings[name] ?? 0);
-  const phases = ['dns', 'tcp', 'tls', 'firstByte', 'download'];
-  return {
-    ok: answers.length, total: results.length,
-    ...Object.fromEntries(phases.map((name) => [name, percentile(column(name), 0.5)])),
-    p50: percentile(column('total'), 0.5), p95: percentile(column('total'), 0.95),
-  };
+const summariseRuns = (results) => {
+  const times = results.filter(Number.isFinite);
+  return [times.length, results.length, percentile(times, 0.5), percentile(times, 0.95)];
 };
 
-export const summariseWorld = (runs) => {
-  const byService = group(runs);
-  return mapValues(byService, (lists) =>
-    mapValues(Object.groupBy(lists.flat(), ({ country }) => country), summariseProbes));
-};
+export const summariseWorld = (runs) =>
+  mapValues(group(runs), (countries) => mapValues(group(countries), summariseRuns));

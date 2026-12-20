@@ -320,11 +320,11 @@
         }
       }
     },
-    "/api/world/{range}": {
+    "/api/probe/{range}": {
       "get": {
-        "operationId": "world",
-        "summary": "Tests from around the world per hour",
-        "description": "Medians per service and country.",
+        "operationId": "probe",
+        "summary": "Every test from around the world",
+        "description": "One test per service and country every 5 minutes. Kept for one year, older days by date.",
         "parameters": [
           {
             "name": "range",
@@ -332,6 +332,101 @@
             "required": true,
             "example": "1d",
             "description": "A day in UTC like `2026-12-31`, or the last days from `1d` to `7d`",
+            "schema": {
+              "type": "string",
+              "pattern": "^(\\d{4}-\\d\\d-\\d\\d|\\d{1,4}d)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Every test from around the world",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Every test from around the world. The key is the time, Unix seconds",
+                  "additionalProperties": {
+                    "$ref": "#/components/schemas/Probe"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The range is wrong",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such address",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/probe/latest": {
+      "get": {
+        "operationId": "probeLatest",
+        "summary": "Every test from around the world, newest",
+        "responses": {
+          "200": {
+            "description": "The newest entry, null if there is none",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "time",
+                        "data"
+                      ],
+                      "properties": {
+                        "time": {
+                          "type": "integer",
+                          "description": "Time of the entry, Unix seconds"
+                        },
+                        "data": {
+                          "$ref": "#/components/schemas/Probe"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/world/{range}": {
+      "get": {
+        "operationId": "world",
+        "summary": "Tests from around the world per hour",
+        "description": "Kept forever.",
+        "parameters": [
+          {
+            "name": "range",
+            "in": "path",
+            "required": true,
+            "example": "1d",
+            "description": "A day in UTC like `2026-12-31`, or the last days from `1d` to `90d`",
             "schema": {
               "type": "string",
               "pattern": "^(\\d{4}-\\d\\d-\\d\\d|\\d{1,4}d)$"
@@ -831,92 +926,58 @@
           ]
         }
       },
-      "World": {
+      "Probe": {
         "type": "object",
-        "description": "Countries by service",
+        "description": "By service",
         "additionalProperties": {
           "type": "object",
-          "description": "Numbers by country code",
+          "description": "By country code",
           "additionalProperties": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "ok",
-              "total",
-              "dns",
-              "tcp",
-              "tls",
-              "firstByte",
-              "download",
-              "p50",
-              "p95"
+            "type": [
+              "number",
+              "null"
             ],
-            "properties": {
-              "ok": {
+            "description": "Milliseconds until the whole answer arrived, null if it failed"
+          }
+        }
+      },
+      "World": {
+        "type": "object",
+        "description": "By service",
+        "additionalProperties": {
+          "type": "object",
+          "description": "By country code",
+          "additionalProperties": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "description": "`[answered, all tests, median, 95th percentile]`, times in milliseconds",
+            "prefixItems": [
+              {
                 "type": "integer",
-                "description": "Answered tests"
+                "description": "Answered"
               },
-              "total": {
+              {
                 "type": "integer",
                 "description": "All tests"
               },
-              "dns": {
+              {
                 "type": [
                   "number",
                   "null"
                 ],
-                "description": "DNS, milliseconds",
+                "description": "Median, milliseconds",
                 "minimum": 0
               },
-              "tcp": {
+              {
                 "type": [
                   "number",
                   "null"
                 ],
-                "description": "TCP, milliseconds",
-                "minimum": 0
-              },
-              "tls": {
-                "type": [
-                  "number",
-                  "null"
-                ],
-                "description": "TLS, milliseconds",
-                "minimum": 0
-              },
-              "firstByte": {
-                "type": [
-                  "number",
-                  "null"
-                ],
-                "description": "First byte, milliseconds",
-                "minimum": 0
-              },
-              "download": {
-                "type": [
-                  "number",
-                  "null"
-                ],
-                "description": "Download, milliseconds",
-                "minimum": 0
-              },
-              "p50": {
-                "type": [
-                  "number",
-                  "null"
-                ],
-                "description": "Median of the total time, milliseconds",
-                "minimum": 0
-              },
-              "p95": {
-                "type": [
-                  "number",
-                  "null"
-                ],
-                "description": "95th percentile of the total time, milliseconds",
+                "description": "95th percentile, milliseconds",
                 "minimum": 0
               }
-            }
+            ]
           }
         }
       },
