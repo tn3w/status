@@ -18,13 +18,22 @@ const verdict = async (response, { contains, challenge }) => {
   return null;
 };
 
+const find = async (service, time) => {
+  if (!service.find) return address(service, time);
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const found = await service.find();
+    if (found) return found;
+  }
+  throw new Error('nothing found');
+};
+
 const run = async (service, time) => {
-  const started = Date.now();
   try {
-    const response = await fetch(address(service, time), {
+    const target = await find(service, time);
+    const started = Date.now();
+    const response = await fetch(target, {
       method: service.contains ? 'GET' : 'HEAD',
-      headers, cache: service.cache, redirect: 'manual',
-      signal: AbortSignal.timeout(10_000),
+      headers, redirect: 'manual', signal: AbortSignal.timeout(10_000),
     });
     const problem = await verdict(response, service);
     return problem ?? Date.now() - started;

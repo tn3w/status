@@ -27,6 +27,17 @@ test('a service with several parts fails if one of them fails', async (context) 
   assert.equal(typeof time, 'number');
 });
 
+test('a found address is checked without the cache trick', async (context) => {
+  const fetched = [];
+  context.mock.method(globalThis, 'fetch', async (url) => {
+    fetched.push(String(url));
+    return new Response('', { status: 200 });
+  });
+  const service = { find: async () => 'https://example.org/cover.avif' };
+  assert.equal(typeof await runParts(service, 1), 'number');
+  assert.deepEqual(fetched, ['https://example.org/cover.avif']);
+});
+
 test('failed checks count for uptime but not for response times', () => {
   const rows = [{ ip: 10 }, { ip: 30 }, { ip: 'timeout' }, { ip: 20 }];
   assert.deepEqual(summariseChecks(rows), { ip: [3, 4, 20, 30, 30] });

@@ -40,8 +40,11 @@ export const services = [
     browser: 'https://shlf.bid/api/v1/random',
   },
   {
-    id: 'covers', site: 'shlf.bid', name: 'Covers',
-    url: 'https://shlf.bid/book/893414/en/160.avif', cached: true, cache: 'no-store',
+    id: 'covers', site: 'shlf.bid', name: 'Covers', url: 'https://shlf.bid/random',
+    find: async () => {
+      const book = await (await fetch('https://shlf.bid/api/v1/random')).json();
+      return book.cover && `https://shlf.bid/book/${book.id}/${book.language}/160.avif`;
+    },
   },
   {
     id: 'downloads', site: 'shlf.bid', name: 'Downloads',
