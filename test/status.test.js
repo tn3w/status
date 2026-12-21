@@ -6,7 +6,7 @@ import worker, { parseRange } from '../src/index.js';
 import { answerMcp } from '../src/mcp.js';
 import { services, splitReport, splitResults } from '../src/services.js';
 import { percentile, summariseChecks, summariseWorld } from '../src/statistics.js';
-import { foldSmall } from '../src/traffic.js';
+import { foldSmall, toSite } from '../src/traffic.js';
 
 test('an incident needs two failures to start and two successes to end', () => {
   const none = new Set();
@@ -94,6 +94,17 @@ test('small groups are folded into other, status codes are not', () => {
   ];
   assert.deepEqual(foldSmall(groups, 'country'), { DE: 50, other: 7 });
   assert.deepEqual(foldSmall(groups, 'status'), { DE: 50, FR: 3, IT: 4 });
+});
+
+test('response times come only from requests the server answered', () => {
+  const all = [{ count: 9, avg: { sampleInterval: 1 }, sum: { edgeResponseBytes: 5 } }];
+  const groups = { status: [], cache: [], country: [], protocol: [], browser: [], bot: [] };
+  const quantiles = {
+    originResponseDurationMsP50: 120, originResponseDurationMsP95: 170,
+    originResponseDurationMsP99: 290,
+  };
+  assert.deepEqual(toSite({ ...groups, all, origin: [{ quantiles }] }).origin_ms, [120, 170, 290]);
+  assert.deepEqual(toSite({ ...groups, all, origin: [] }).origin_ms, [null, null, null]);
 });
 
 test('ranges are limited', () => {

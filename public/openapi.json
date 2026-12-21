@@ -1010,7 +1010,7 @@
             },
             "minItems": 3,
             "maxItems": 3,
-            "description": "Milliseconds the server needed: median, 95th, 99th percentile"
+            "description": "Milliseconds the server needed, without answers from the cache: median, 95th, 99th percentile"
           },
           "status": {
             "type": "object",
