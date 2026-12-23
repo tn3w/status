@@ -1030,6 +1030,15 @@
               "minimum": 0
             }
           },
+          "cache_bytes": {
+            "type": "object",
+            "description": "Data sent by cache status, missing in some older periods",
+            "additionalProperties": {
+              "type": "integer",
+              "description": "Bytes",
+              "minimum": 0
+            }
+          },
           "country": {
             "type": "object",
             "description": "By country code",

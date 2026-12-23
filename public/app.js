@@ -143,7 +143,9 @@ const showWorld = () => {
 const tile = (value, text) =>
   element('div', {}, element('b', {}, value), text);
 
-const shares = (title, counts, translate = String) => {
+const requestCount = (count) => `${number(count)} requests`;
+
+const shares = (title, counts, translate = String, format = requestCount) => {
   const total = sum(Object.values(counts));
   if (!total) return '';
   const names = addUp(Object.entries(counts).map(([key, count]) => ({ [translate(key)]: count })));
@@ -156,7 +158,7 @@ const shares = (title, counts, translate = String) => {
     element('ul', { className: 'shares' }, ...rows.map(([key, count]) => withTooltip(
       element('li', { vars: { '--share': `${(count / total) * 100}%` } },
         element('span', {}, key), element('span', {}, percent(count / total))),
-      `${number(count)} requests`))));
+      format(count)))));
 };
 
 const cacheNames = {
@@ -188,7 +190,7 @@ const showTraffic = () => {
   }
   const total = (name) => addUp(periods.map(([, data]) => data[name]));
   const requests = sum(periods.map(([, data]) => data.requests));
-  const [cache, codes] = [total('cache'), total('status')];
+  const [cache, codes] = [total('cache_bytes'), total('status')];
   const cached = sum(['hit', 'stale', 'updating', 'revalidated'].map((key) => cache[key] ?? 0));
   const times = periods.map(([time]) => time);
   const unit = range === '24h' ? 'hour' : 'day';
@@ -197,7 +199,7 @@ const showTraffic = () => {
     element('div', { className: 'facts' },
       tile(compact(requests), 'requests'),
       tile(bytes(sum(periods.map(([, data]) => data.bytes))), 'sent'),
-      tile(percent(cached / requests), 'from the cache'),
+      tile(percent(cached / sum(Object.values(cache))), 'data from cache'),
       tile(percent(statusShare(codes, '5') / requests, 2), 'server errors (5xx)'),
       tile(ms(middle(periods.map(([, data]) => data.origin_ms?.[0]))), 'response time')),
     element('div', {}, element('h3', {}, `Requests per ${unit}`), chart({
@@ -224,7 +226,7 @@ const showTraffic = () => {
         }))),
     element('div', { className: 'lists' },
       shares('Answers', codes, named(statusNames, true)),
-      shares('Cache', cache, named(cacheNames)),
+      shares('Data by cache', cache, named(cacheNames), bytes),
       shares('Countries', total('country'), country),
       shares('Programs', total('browser'), named({ Unknown: 'Other' })),
       shares('Crawlers', total('bot'), named({ none: 'No known crawler' })),

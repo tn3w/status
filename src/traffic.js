@@ -13,7 +13,9 @@ const dimensions = {
 };
 
 const breakdown = ([name, dimension]) => `${name}: httpRequestsAdaptiveGroups(
-  limit: 300, orderBy: [count_DESC], filter: $filter) { count dimensions { key: ${dimension} } }`;
+  limit: 300, orderBy: [count_DESC], filter: $filter) {
+    count sum { edgeResponseBytes } dimensions { key: ${dimension} }
+  }`;
 
 const query = `query ($zones: [string!], $filter: ZoneHttpRequestsAdaptiveGroupsFilter_InputObject,
   $origin: ZoneHttpRequestsAdaptiveGroupsFilter_InputObject) {
@@ -30,14 +32,17 @@ const query = `query ($zones: [string!], $filter: ZoneHttpRequestsAdaptiveGroups
   } }
 }`;
 
-export const foldSmall = (groups, name) => {
-  const counts = {};
-  for (const { count, dimensions: { key } } of groups) {
-    const hidden = name !== 'status' && count < smallest;
-    const label = hidden ? 'other' : String(key || 'none');
-    counts[label] = (counts[label] ?? 0) + count;
+const requests = ({ count }) => count;
+const sentBytes = ({ sum }) => sum.edgeResponseBytes;
+
+export const foldSmall = (groups, name, amount = requests) => {
+  const totals = {};
+  for (const group of groups) {
+    const hidden = name !== 'status' && group.count < smallest;
+    const label = hidden ? 'other' : String(group.dimensions.key || 'none');
+    totals[label] = (totals[label] ?? 0) + amount(group);
   }
-  return counts;
+  return totals;
 };
 
 export const toSite = (zone) => {
@@ -52,6 +57,7 @@ export const toSite = (zone) => {
       quantiles[`originResponseDurationMsP${share}`] ?? null),
     ...Object.fromEntries(
       Object.keys(dimensions).map((name) => [name, foldSmall(zone[name], name)])),
+    cache_bytes: foldSmall(zone.cache, 'cache', sentBytes),
   };
 };
 

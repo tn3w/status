@@ -96,6 +96,18 @@ test('small groups are folded into other, status codes are not', () => {
   assert.deepEqual(foldSmall(groups, 'status'), { DE: 50, FR: 3, IT: 4 });
 });
 
+test('cached data is counted in bytes, small groups are folded by requests', () => {
+  const groups = [
+    { count: 50, sum: { edgeResponseBytes: 900 }, dimensions: { key: 'hit' } },
+    { count: 3, sum: { edgeResponseBytes: 5000 }, dimensions: { key: 'stale' } },
+  ];
+  const zone = { status: [], cache: groups, country: [], protocol: [], browser: [], bot: [] };
+  const all = [{ count: 53, avg: { sampleInterval: 1 }, sum: { edgeResponseBytes: 5900 } }];
+  const site = toSite({ ...zone, all, origin: [] });
+  assert.deepEqual(site.cache, { hit: 50, other: 3 });
+  assert.deepEqual(site.cache_bytes, { hit: 900, other: 5000 });
+});
+
 test('response times come only from requests the server answered', () => {
   const all = [{ count: 9, avg: { sampleInterval: 1 }, sum: { edgeResponseBytes: 5 } }];
   const groups = { status: [], cache: [], country: [], protocol: [], browser: [], bot: [] };
