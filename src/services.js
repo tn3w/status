@@ -2,6 +2,9 @@ const page = (id, name) => ({
   id, name, site: 'tn3w.dev', url: `https://${id}.tn3w.dev/`,
 });
 
+const randomBook = 'https://shlf.bid/api/v1/search'
+  + '?sort=random&language=en&cover=true&limit=1';
+
 export const services = [
   { ...page('www', 'Website'), contains: 'TN3W', world: '/' },
   {
@@ -38,14 +41,14 @@ export const services = [
       { url: 'https://shlf.bid/api/v1/search?q=dune', contains: 'Frank Herbert' },
       { url: 'https://shlf.bid/api/v1/works/893414', contains: 'Dune' },
     ],
-    browser: 'https://shlf.bid/api/v1/random',
+    browser: randomBook,
   },
   {
     id: 'covers', site: 'shlf.bid', name: 'Covers', url: 'https://shlf.bid/random',
     world: true,
     find: async () => {
-      const book = await (await fetch('https://shlf.bid/api/v1/random')).json();
-      return book.cover && `https://shlf.bid/book/${book.id}/${book.language}/160.avif`;
+      const { results: [book] } = await (await fetch(randomBook)).json();
+      return book && `https://shlf.bid/book/${book.id}/${book.language}/160.avif`;
     },
   },
   {

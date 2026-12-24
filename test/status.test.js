@@ -39,13 +39,19 @@ test('a found address is checked without the cache trick', async (context) => {
 });
 
 test('a found address without content is replaced by another one', async (context) => {
-  const answers = [404, 404, 200];
+  const answers = [404, 503, 200];
   context.mock.method(globalThis, 'fetch', async () =>
     new Response('', { status: answers.shift() }));
   let found = 0;
   const service = { find: async () => `https://example.org/${found++}.avif` };
   assert.equal(typeof await runParts(service, 1), 'number');
   assert.equal(found, 3);
+});
+
+test('covers of other books do not hide an outage', async (context) => {
+  context.mock.method(globalThis, 'fetch', async () => new Response('', { status: 503 }));
+  const service = { find: async () => 'https://example.org/cover.avif' };
+  assert.equal(await runParts(service, 1), 'status 503');
 });
 
 test('failed checks count for uptime but not for response times', () => {

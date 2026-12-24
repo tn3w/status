@@ -54,8 +54,9 @@ const once = async (service, time) => {
 
 const run = async (service, time) => {
   const tries = service.find ? 3 : 1;
+  const isMissing = (result) => ['status 404', 'status 503'].includes(result);
   let result = await once(service, time);
-  for (let attempt = 1; attempt < tries && result === 'status 404'; attempt++) {
+  for (let attempt = 1; attempt < tries && isMissing(result); attempt++) {
     result = await once(service, time);
   }
   return result;
