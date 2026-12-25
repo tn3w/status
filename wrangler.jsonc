@@ -18,7 +18,7 @@
     "binding": "ASSETS",
     "not_found_handling": "404-page",
     "run_worker_first": [
-      "/", "/docs", "/mcp", "/api/*", "/robots.txt", "/sitemap.xml", "/llms.txt", "/openapi.json",
+      "/", "/index.md", "/docs", "/mcp", "/api/*", "/robots.txt", "/sitemap.xml", "/llms.txt", "/openapi.json",
       "/.well-known/*"
     ]
   },

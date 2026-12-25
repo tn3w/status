@@ -176,3 +176,17 @@ test('the MCP server lists its tools and asks the API', async () => {
   assert.equal((await call('get_history', { kind: 'server', range: '1d' })).error.code, -32602);
   assert.deepEqual(asked, ['status', 'day/9x']);
 });
+
+test('the start page is markdown for programs that ask for it', async () => {
+  const statement = { bind: () => statement, all: async () => ({ results: [] }), first: async () => null };
+  const env = { DB: { prepare: () => statement }, ASSETS: { fetch: async () => new Response('html') } };
+  const ask = (path, Accept) =>
+    worker.fetch(new Request(`https://status.shlf.bid${path}`, { headers: { Accept } }), env);
+
+  for (const [path, accept] of [['/', 'text/markdown, text/html, */*'], ['/index.md', '*/*']]) {
+    const answer = await ask(path, accept);
+    assert.equal(answer.headers.get('Content-Type'), 'text/markdown; charset=utf-8');
+    assert.match(await answer.text(), /^# Status of shlf\.bid\n[^]*\| \[Website\]\(https:/);
+  }
+  assert.equal(await (await ask('/', 'text/html')).text(), 'html');
+});

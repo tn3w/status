@@ -3,6 +3,7 @@
 > Uptime, response times and traffic of {{site}}. Free JSON API and MCP server, no key.
 
 `GET https://{{host}}/api/status` says whether something is down.
+`GET https://{{host}}/index.md` says the same as markdown, as does the start page with `Accept: text/markdown`.
 
 ## API
 

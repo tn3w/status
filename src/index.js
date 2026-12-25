@@ -1,3 +1,4 @@
+import { statusPage, wantsMarkdown } from './markdown.js';
 import { answerMcp } from './mcp.js';
 import { checkEverything, runJobs } from './schedule.js';
 import { sites, splitReport } from './services.js';
@@ -119,6 +120,23 @@ const answerAsset = async (request, env) => {
   return new Response(text.replace('{{skill_digest}}', digest), { headers });
 };
 
+const answerMarkdown = async (request, env) => {
+  const { hostname, pathname } = new URL(request.url);
+  const text = pathname === '/docs'
+    ? await (await answerAsset(new Request(new URL('/llms.txt', request.url)), env)).text()
+    : statusPage(await buildStatus(env.DB, siteOf(hostname), now()), hostname);
+  return new Response(text, {
+    headers: {
+      'Content-Type': 'text/markdown; charset=utf-8',
+      'Cache-Control': 'private, max-age=30',
+      'Access-Control-Allow-Origin': '*',
+      'X-Content-Type-Options': 'nosniff',
+      'X-Robots-Tag': 'noindex',
+      Vary: 'Accept',
+    },
+  });
+};
+
 const withoutTrailingDot = (address) => {
   const url = new URL(address);
   url.hostname = url.hostname.replace(/\.$/, '');
@@ -140,6 +158,10 @@ export default {
     }
     if (!['GET', 'HEAD'].includes(request.method)) {
       return problem(405, 'method_not_allowed', 'Use GET');
+    }
+    const isPage = ['/', '/docs'].includes(pathname);
+    if (pathname === '/index.md' || (isPage && wantsMarkdown(request))) {
+      return answerMarkdown(request, env);
     }
     if (!pathname.startsWith('/api/')) return answerAsset(request, env);
     return cached(request, context, () => answerApi(pathname.slice(5), siteOf(hostname), env.DB));

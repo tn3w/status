@@ -6,9 +6,11 @@
   Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://ip.tn3w.dev https://ua.tn3w.dev https://shlf.bid https://dl.shlf.bid; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
 
 /
-  Link: </.well-known/api-catalog>; rel="api-catalog", </openapi.json>; rel="service-desc", </docs>; rel="service-doc", </llms.txt>; rel="describedby"
+  Link: </.well-known/api-catalog>; rel="api-catalog", </openapi.json>; rel="service-desc", </docs>; rel="service-doc", </llms.txt>; rel="describedby", </index.md>; rel="alternate"; type="text/markdown"
+  Vary: Accept
 
 /docs
+  Vary: Accept
   ! Content-Security-Policy
   Content-Security-Policy: default-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.36.0/; style-src 'unsafe-inline' https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.36.0/; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
 
