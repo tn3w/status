@@ -18,6 +18,12 @@ export const services = [
     world: '/api?ua=curl/8.0', browser: 'https://ua.tn3w.dev/api?ua=curl/8.0',
   },
   {
+    ...page('barcode', 'Barcode lookup'),
+    check: 'https://barcode.tn3w.dev/api/gtin/3017620422003', contains: 'Nutella',
+    world: '/api/gtin/3017620422003',
+    browser: 'https://barcode.tn3w.dev/api/gtin/3017620422003',
+  },
+  {
     ...page('cl-skip', 'Challenge test'),
     challenge: true,
   },
@@ -67,7 +73,7 @@ export const hosts = [
 export const sites = ['tn3w.dev', 'shlf.bid'];
 
 const dataOf = {
-  'tn3w.dev': ['iplore', 'atlas', 'abuse', 'rdns', 'uaid'],
+  'tn3w.dev': ['iplore', 'atlas', 'abuse', 'rdns', 'uaid', 'barcode'],
   'shlf.bid': ['catalogue', 'crawl'],
 };
 

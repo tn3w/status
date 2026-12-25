@@ -235,7 +235,7 @@ const showTraffic = () => {
 
 const dataNames = {
   iplore: 'IP databases', atlas: 'Websites and networks', abuse: 'Abuse list',
-  rdns: 'Reverse DNS', uaid: 'Crawlers and browsers', catalogue: 'Books',
+  rdns: 'Reverse DNS', uaid: 'Crawlers and browsers', barcode: 'Products', catalogue: 'Books',
   crawl: 'Facts from book websites',
 };
 

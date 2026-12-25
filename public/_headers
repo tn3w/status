@@ -3,7 +3,7 @@
   Referrer-Policy: no-referrer
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   Permissions-Policy: camera=(), microphone=(), geolocation=()
-  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://ip.tn3w.dev https://ua.tn3w.dev https://shlf.bid https://dl.shlf.bid; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://ip.tn3w.dev https://ua.tn3w.dev https://barcode.tn3w.dev https://shlf.bid https://dl.shlf.bid; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
 
 /
   Link: </.well-known/api-catalog>; rel="api-catalog", </openapi.json>; rel="service-desc", </docs>; rel="service-doc", </llms.txt>; rel="describedby", </index.md>; rel="alternate"; type="text/markdown"
