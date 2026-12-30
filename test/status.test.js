@@ -183,10 +183,19 @@ test('the start page is markdown for programs that ask for it', async () => {
   const ask = (path, Accept) =>
     worker.fetch(new Request(`https://status.shlf.bid${path}`, { headers: { Accept } }), env);
 
-  for (const [path, accept] of [['/', 'text/markdown, text/html, */*'], ['/index.md', '*/*']]) {
+  const asked = [
+    ['/', 'text/markdown, text/html, */*'], ['/index.md', '*/*'],
+    ['/markdown/', '*/*'], ['/markdown/index.md', '*/*'],
+  ];
+  for (const [path, accept] of asked) {
     const answer = await ask(path, accept);
     assert.equal(answer.headers.get('Content-Type'), 'text/markdown; charset=utf-8');
     assert.match(await answer.text(), /^# Status of shlf\.bid\n[^]*\| \[Website\]\(https:/);
   }
   assert.equal(await (await ask('/', 'text/html')).text(), 'html');
+
+  const docs = await ask('/markdown/docs', '*/*');
+  assert.equal(docs.headers.get('Content-Type'), 'text/markdown; charset=utf-8');
+  const unknown = await ask('/markdown/unknown', '*/*');
+  assert.notEqual(unknown.headers.get('Content-Type'), 'text/markdown; charset=utf-8');
 });

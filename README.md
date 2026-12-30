@@ -8,9 +8,17 @@ The status pages [status.tn3w.dev](https://status.tn3w.dev/) and
 - Traffic totals come from Cloudflare's analytics. Countries and programs with
   fewer than 10 requests are “other”, and the running hour is not published.
 
-API: [tn3w.dev](https://status.tn3w.dev/docs), [shlf.bid](https://status.shlf.bid/docs). Every day is kept
-in the branch [`data`](https://github.com/tn3w/status/tree/data). Copies for when Cloudflare is down:
+## API
+
+The API needs no key: [tn3w.dev](https://status.tn3w.dev/docs), [shlf.bid](https://status.shlf.bid/docs).
+`openapi.json` ([tn3w.dev](https://status.tn3w.dev/openapi.json),
+[shlf.bid](https://status.shlf.bid/openapi.json)) describes every request and field in the
+OpenAPI 3.1 format, to generate a client or give to an AI assistant.
+
+Every day is kept in the branch [`data`](https://github.com/tn3w/status/tree/data). Copies for when Cloudflare is down:
 [tn3w.dev](https://tn3w.github.io/status/tn3w.dev/), [shlf.bid](https://tn3w.github.io/status/shlf.bid/).
+
+## Run
 
 ```sh
 npm install
