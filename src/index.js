@@ -122,7 +122,7 @@ const answerAsset = async (request, env) => {
 
 const answerMarkdown = async (request, env) => {
   const { hostname, pathname } = new URL(request.url);
-  const text = pathname === '/docs'
+  const text = pathname.endsWith('/docs')
     ? await (await answerAsset(new Request(new URL('/llms.txt', request.url)), env)).text()
     : statusPage(await buildStatus(env.DB, siteOf(hostname), now()), hostname);
   return new Response(text, {
@@ -159,8 +159,10 @@ export default {
     if (!['GET', 'HEAD'].includes(request.method)) {
       return problem(405, 'method_not_allowed', 'Use GET');
     }
-    const isPage = ['/', '/docs'].includes(pathname);
-    if (pathname === '/index.md' || (isPage && wantsMarkdown(request))) {
+    const page = pathname.replace(/^\/markdown(?=\/)/, '');
+    const isPage = ['/', '/docs'].includes(page);
+    const isMarkdown = page !== pathname || wantsMarkdown(request);
+    if (page === '/index.md' || (isPage && isMarkdown)) {
       return answerMarkdown(request, env);
     }
     if (!pathname.startsWith('/api/')) return answerAsset(request, env);
