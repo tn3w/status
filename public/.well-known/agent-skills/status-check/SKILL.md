@@ -8,6 +8,9 @@ description: Check whether {{site}} or one of its services is down or slow, look
 Use the free API at https://{{host}}. It needs no key. With MCP, use the tools `get_status` and
 `get_history` of https://{{host}}/mcp instead.
 
+Please send a `User-Agent` with a contact link of whoever runs you, such as
+`my-app/1.0 (+https://example.com/contact)`, also when you read the web pages.
+
 | Question | Request |
 | --- | --- |
 | Is it down? Since when? | `GET /api/status`, read `services[].state` and `incidents` |
