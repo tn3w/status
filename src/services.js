@@ -9,7 +9,7 @@ export const services = [
   { ...page('www', 'Website'), contains: 'TN3W', world: '/' },
   {
     ...page('ip', 'IP lookup'),
-    check: 'https://ip.tn3w.dev/country/1.1.1.1', contains: 'AU',
+    check: 'https://ip.tn3w.dev/country/1.1.1.1', contains: 'AU', strict: true,
     world: '/api/ip/1.1.1.1', browser: 'https://ip.tn3w.dev/ip',
   },
   {

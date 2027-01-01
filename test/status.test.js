@@ -27,6 +27,17 @@ test('a service with several parts fails if one of them fails', async (context) 
   assert.equal(typeof time, 'number');
 });
 
+test('a strict service gets no unknown parameter', async (context) => {
+  const fetched = [];
+  context.mock.method(globalThis, 'fetch', async (url) => {
+    fetched.push(String(url));
+    return new Response('', { status: 200 });
+  });
+  const service = { url: 'https://example.org/', strict: true };
+  for (const time of [0, 60]) await runParts(service, time);
+  assert.deepEqual(fetched, ['https://example.org/?&', 'https://example.org/?&&']);
+});
+
 test('a found address is checked without the cache trick', async (context) => {
   const fetched = [];
   context.mock.method(globalThis, 'fetch', async (url) => {
@@ -185,6 +196,7 @@ test('the start page is markdown for programs that ask for it', async () => {
 
   const asked = [
     ['/', 'text/markdown, text/html, */*'], ['/index.md', '*/*'],
+    ['/.md', '*/*'],
     ['/markdown/', '*/*'], ['/markdown/index.md', '*/*'],
   ];
   for (const [path, accept] of asked) {
@@ -194,8 +206,13 @@ test('the start page is markdown for programs that ask for it', async () => {
   }
   assert.equal(await (await ask('/', 'text/html')).text(), 'html');
 
-  const docs = await ask('/markdown/docs', '*/*');
-  assert.equal(docs.headers.get('Content-Type'), 'text/markdown; charset=utf-8');
-  const unknown = await ask('/markdown/unknown', '*/*');
-  assert.notEqual(unknown.headers.get('Content-Type'), 'text/markdown; charset=utf-8');
+  for (const path of ['/markdown/docs', '/docs.md']) {
+    const docs = await ask(path, '*/*');
+    assert.equal(docs.headers.get('Content-Type'), 'text/markdown; charset=utf-8');
+    assert.equal(await docs.text(), 'html');
+  }
+  for (const path of ['/markdown/unknown', '/unknown.md']) {
+    const unknown = await ask(path, '*/*');
+    assert.notEqual(unknown.headers.get('Content-Type'), 'text/markdown; charset=utf-8');
+  }
 });
