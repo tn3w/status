@@ -2,9 +2,11 @@ import { services } from './services.js';
 
 const headers = { 'User-Agent': 'tn3w-status/1.0 (+https://status.tn3w.dev)' };
 
-const address = ({ check, url, cached }, time) => {
+const address = ({ check, url, cached, strict }, time) => {
   const target = new URL(check ?? url);
-  if (!cached) target.searchParams.set('check', time);
+  // Unknown parameters are refused, but extra & also get past the cache of an hour
+  if (strict) target.search = '&'.repeat(time / 60 % 120 + 1);
+  else if (!cached) target.searchParams.set('check', time);
   return target;
 };
 
